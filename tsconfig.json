@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+	"rootDir": "./src",
+	"removeComments": true,
+    "module": "ESNext",
+    "target": "esnext",
+    "types": [],
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "strict": true,
+	"lib": ["esnext", "webworker","dom"],
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": ["./src/**/*.ts","./src/**/*.tsx", "src/shared/@types", "src/pages/SignInPage/SignIn.jsx"]
+}
