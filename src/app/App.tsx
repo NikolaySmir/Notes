@@ -6,6 +6,7 @@ import NotFound from "../pages/ErrorPage/Error";
 import { AuthProvider, PrivateRoute } from "../shared/context/User";
 import { ErrorBoundary, NavigatePanel } from "../shared/components";
 import { Spin } from "antd";
+import AutoHideMessage from "../shared/components/ModalMessage/ModalMessage";
 
 const AppStyled = styled.div`
 	display: flex;
@@ -13,21 +14,28 @@ const AppStyled = styled.div`
 `;
 
 const MainContent = styled.div`
-	padding-top: 50px;
-	max-height: 94vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
 `;
 
 const Main = lazy(() => import("../pages/MainPage/Main"));
 const SignIn = lazy(() => import("../pages/SignInPage/SignIn"));
-// const Signup = lazy(() => import("../pages/SignUpPage/Signup"));
+const SignUp = lazy(() => import("../pages/SignUpPage/SignUp"));
 // const DataTable = lazy(() => import("../pages/TablePage/Table"));
 // const CardByIdAndType = lazy(() => import("../pages/CardPage/Сard"));
 
 const App: React.FC = () => {
 	const [categoriesType, setCategoriesType] = useState<string>("");
+	const [msg, setMsg] = useState("");
+
+	const clearMessage = () => {
+		setMsg("");
+	};
 
 	return (
-		<AuthProvider>
+		<AuthProvider msg={msg} setMsg={setMsg}>
 			<AppStyled>
 				<Router>
 					<NavigatePanel />
@@ -38,7 +46,9 @@ const App: React.FC = () => {
 									<Route
 										path="/"
 										element={
-											<Suspense fallback={<Spin />}>
+											<Suspense
+												fallback={<Spin size="large" />}
+											>
 												<Main />
 											</Suspense>
 										}
@@ -46,19 +56,23 @@ const App: React.FC = () => {
 									<Route
 										path="/login"
 										element={
-											<Suspense fallback={<Spin />}>
+											<Suspense
+												fallback={<Spin size="large" />}
+											>
 												<SignIn />
 											</Suspense>
 										}
 									/>
-									{/* <Route
+									<Route
 										path="/register"
 										element={
-											<Suspense fallback={<Spin />}>
-												<Signup />
+											<Suspense
+												fallback={<Spin size="large" />}
+											>
+												<SignUp />
 											</Suspense>
 										}
-									/> */}
+									/>
 									{/* <Route
 										path="/:type"
 										element={
@@ -93,6 +107,10 @@ const App: React.FC = () => {
 									/>
 								</Routes>
 							</MainContent>
+							<AutoHideMessage
+								message={msg}
+								onClear={clearMessage}
+							/>
 						</ErrorBoundary>
 					</Suspense>
 				</Router>

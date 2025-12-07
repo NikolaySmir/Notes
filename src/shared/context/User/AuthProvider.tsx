@@ -6,15 +6,27 @@ import React, {
 	useMemo,
 } from "react";
 import type { ReactNode } from "react";
+import { db } from "../../db";
 
 interface User {
 	id: string;
 	name: string;
+	email: string;
+}
+
+interface Credentials {
+	name?: string;
+	email: string;
+	password: string;
 }
 
 interface AuthContextType {
 	user: User | null;
-	signin: (newUser: User, callback: () => void) => void;
+	signup: (
+		credentials: Credentials & { name: string },
+		callback: () => void
+	) => Promise<void>;
+	signin: (credentials: Credentials, callback: () => void) => Promise<void>;
 	signout: (callback: () => void) => void;
 }
 
@@ -30,19 +42,73 @@ export const useAuth = (): AuthContextType => {
 
 interface AuthProviderProps {
 	children: ReactNode;
+	msg: string;
+	setMsg: React.Dispatch<React.SetStateAction<string>>;
 }
 
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+export const AuthProvider: React.FC<AuthProviderProps> = ({
+	children,
+	msg,
+	setMsg,
+}) => {
 	const [user, setUser] = useState<User | null>(() => {
 		const storedUser = localStorage.getItem("user");
 		return storedUser ? JSON.parse(storedUser) : null;
 	});
 
-	const signin = useCallback((newUser: User, callback: () => void) => {
-		setUser(newUser);
-		localStorage.setItem("user", JSON.stringify(newUser));
-		callback();
-	}, []);
+	const signup = useCallback(
+		async (
+			values: { name: string; email: string; password: string },
+			callback: () => void
+		) => {
+			const { name, email, password } = values;
+			const userId = await db.registerUser(name, email, password);
+			if (userId) {
+				const user = {
+					id: userId,
+					name,
+					email,
+				};
+				setUser(user);
+				localStorage.setItem("user", JSON.stringify(user));
+				callback();
+			} else {
+				setMsg("Этот email уже зарегистрирован");
+			}
+		},
+		[setUser]
+	);
+
+	const signin = useCallback(
+		async (credentials: Credentials, callback: () => void) => {
+			const { email, password } = credentials;
+
+			const isAuthenticated = await db.authenticateUser(email, password);
+			if (isAuthenticated) {
+				const user = await db.users
+					.where("email")
+					.equals(email)
+					.first();
+
+				if (user) {
+					const userData = {
+						id: user.id,
+						name: user.name,
+						email: user.email,
+					};
+
+					setUser(userData);
+					localStorage.setItem("user", JSON.stringify(userData));
+					callback();
+				} else {
+					setMsg("Пользователь не найден после авторизации");
+				}
+			} else {
+				setMsg("Неверный email или пароль");
+			}
+		},
+		[setUser]
+	);
 
 	const signout = useCallback((callback: () => void) => {
 		setUser(null);
@@ -51,8 +117,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 	}, []);
 
 	const value = useMemo(
-		() => ({ user, signin, signout }),
-		[user, signin, signout]
+		() => ({ user, signup, signin, signout }),
+		[user, signup, signin, signout]
 	);
 
 	return (
