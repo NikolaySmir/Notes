@@ -18,15 +18,28 @@ export interface User {
 	hashedPassword: string;
 }
 
+export interface Note {
+	id: string;
+	userId: string;
+	title: string;
+	content: string;
+	createdAt: Date;
+	updatedAt: Date;
+}
+
 export class MyDatabase extends Dexie {
 	users: Dexie.Table<User, string>;
+	notes: Dexie.Table<Note, string>;
 
 	constructor() {
 		super("MyDatabase");
 		this.version(1).stores({
 			users: "id, email, name, hashedPassword",
+			notes: "id, userId, title, createdAt, updatedAt",
 		});
+
 		this.users = this.table("users");
+		this.notes = this.table("notes");
 	}
 
 	async isEmailExists(email: string): Promise<boolean> {
@@ -56,6 +69,52 @@ export class MyDatabase extends Dexie {
 		if (!user) return false;
 		const inputHash = await hashPassword(password);
 		return inputHash === user.hashedPassword;
+	}
+
+	async addNote(
+		userId: string,
+		title: string,
+		content: string
+	): Promise<string> {
+		const id = crypto.randomUUID();
+		const now = new Date();
+		await this.notes.put({
+			id,
+			userId,
+			title,
+			content,
+			createdAt: now,
+			updatedAt: now,
+		});
+		return id;
+	}
+
+	async getNotesByUser(userId: string): Promise<Note[]> {
+		return this.notes.where("userId").equals(userId).toArray();
+	}
+
+	async updateNote(
+		id: string,
+		title: string,
+		content: string
+	): Promise<boolean> {
+		const note = await this.notes.get(id);
+		if (!note) return false;
+
+		await this.notes.update(id, {
+			title,
+			content,
+			updatedAt: new Date(),
+		});
+		return true;
+	}
+
+	async deleteNote(id: string): Promise<boolean> {
+		const note = await this.notes.get(id);
+		if (!note) return false;
+
+		await this.notes.delete(id);
+		return true;
 	}
 }
 

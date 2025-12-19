@@ -22,7 +22,6 @@ const NavigatePanelContainer: React.FC<NavigatePanelProps> = ({
 }) => {
 	const auth = useAuth() as AuthContextType;
 	const navigate = useNavigate();
-
 	const handleSignout = () => {
 		auth.signout(() => {
 			navigate("/");
