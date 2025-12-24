@@ -21,7 +21,7 @@ interface NotesContextType {
 		content: string
 	) => Promise<boolean>;
 	deleteNote: (id: string) => Promise<boolean>;
-	getNotesByUser: (userId: string) => Note[];
+	getNotesByUser: (userId: string, filter?: string) => Note[];
 }
 
 const NotesContext = createContext<NotesContextType | null>(null);
@@ -93,9 +93,18 @@ export const NotesProvider: React.FC<NotesProviderProps> = ({ children }) => {
 	}, []);
 
 	const getNotesByUser = useCallback(
-		(userId: string) => {
-			return notes
-				.filter((note) => note.userId === userId)
+		(userId: string, filter?: string) => {
+			let filteredNotes = notes.filter((note) => note.userId === userId);
+
+			if (filter && filter.trim() !== "") {
+				const lowerFilter = filter.toLowerCase();
+				filteredNotes = filteredNotes.filter(
+					(note) =>
+						note.title.toLowerCase().includes(lowerFilter) ||
+						note.content.toLowerCase().includes(lowerFilter)
+				);
+			}
+			return filteredNotes
 				.slice()
 				.sort(
 					(a, b) =>

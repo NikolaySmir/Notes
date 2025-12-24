@@ -45,7 +45,7 @@ const CardFile: React.FC<CardFileProps> = ({
 				></Spin>
 			}
 			height={window.innerHeight}
-			style={{ padding: "10px", height: "95vh" }}
+			style={{ padding: "10px", height: "91vh" }}
 		>
 			<Row gutter={[16, 16]}>
 				<Col span={24} key={newRecord.id}>

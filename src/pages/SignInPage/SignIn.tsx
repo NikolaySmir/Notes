@@ -95,10 +95,6 @@ const SignIn: React.FC = () => {
 							required: true,
 							message: "Пожалуйста, введите пароль",
 						},
-						{
-							min: 8,
-							message: "Пароль должен быть не менее 8 символов",
-						},
 					]}
 					style={{ marginBottom: 32, userSelect: "none" }}
 				>

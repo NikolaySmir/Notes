@@ -3,6 +3,7 @@ import { Layout, Modal, Form } from "antd";
 import CardFile from "./Cardfile/Cardfile";
 import Workspace from "./Workspace/Workspace";
 import { useAuth, useNotes } from "../../shared/context/index";
+import SearchBox from "../../shared/components/SearchBox/SearchBox";
 
 const { Sider, Content } = Layout;
 
@@ -13,9 +14,9 @@ interface RecordType {
 }
 
 function Main() {
-	const { addNote, updateNote, deleteNote, getNotesByUser } = useNotes();
+	const { notes, addNote, updateNote, deleteNote, getNotesByUser } =
+		useNotes();
 	const userId = useAuth().user?.id;
-	const userNotes = getNotesByUser(userId ?? "");
 
 	const newRecord: RecordType = {
 		id: "new",
@@ -26,18 +27,41 @@ function Main() {
 	const [selectedRecord, setSelectedRecord] = useState<RecordType | null>(
 		null
 	);
-	const [hasMore, setHasMore] = useState(true);
+
 	const [nextId, setNextId] = useState(20);
+	const [userNotes, setUserNotes] = useState<RecordType[]>([]);
 	const [loadedRecords, setLoadedRecords] = useState<RecordType[]>(() =>
 		userNotes.slice(0, nextId)
 	);
+	const [hasMore, setHasMore] = useState(
+		loadedRecords.length < userNotes.length
+	);
 	const [hasChanges, setHasChanges] = useState(false);
+	const [filter, setFilter] = useState<string>("");
 	const [form] = Form.useForm();
 
 	const handleCardClick = (record: RecordType) => {
 		setSelectedRecord(record);
 		setHasChanges(false);
 	};
+
+	useEffect(() => {
+		if (userId) {
+			setUserNotes(getNotesByUser(userId, ""));
+		}
+	}, [userId]);
+
+	useEffect(() => {
+		if (notes.length > 0 && userId) {
+			const filteredNotes = getNotesByUser(userId, filter);
+			setUserNotes(filteredNotes);
+		}
+	}, [notes, userId, filter]);
+
+	useEffect(() => {
+		const newLoadedRecords = userNotes.slice(0, nextId);
+		setLoadedRecords(newLoadedRecords);
+	}, [userNotes, nextId]);
 
 	useEffect(() => {
 		setSelectedRecord(newRecord);
@@ -47,15 +71,6 @@ function Main() {
 		});
 		setHasChanges(false);
 	}, []);
-
-	useEffect(() => {
-		const newLoadedRecords = userNotes.slice(0, nextId);
-		if (
-			JSON.stringify(newLoadedRecords) !== JSON.stringify(loadedRecords)
-		) {
-			setLoadedRecords(newLoadedRecords);
-		}
-	}, [userNotes]);
 
 	useEffect(() => {
 		if (selectedRecord) {
@@ -68,7 +83,18 @@ function Main() {
 		}
 	}, [selectedRecord, form]);
 
+	useEffect(() => {
+		const newLoadedRecords = userNotes.slice(0, nextId);
+		if (
+			JSON.stringify(newLoadedRecords) !== JSON.stringify(loadedRecords)
+		) {
+			setLoadedRecords(newLoadedRecords);
+		}
+	}, [userNotes]);
+
 	const fetchMoreData = () => {
+		console.log(loadedRecords);
+		console.log(userNotes);
 		if (loadedRecords.length >= userNotes.length) {
 			setHasMore(false);
 			return;
@@ -124,18 +150,24 @@ function Main() {
 	const handleFormChange = () => {
 		setHasChanges(true);
 	};
+	const handleSearch = (value: string) => {
+		setFilter(value);
+	};
 
 	return (
 		<Layout style={{ height: "100vh" }}>
-			<Sider width={"40em"} style={{ background: "#fff" }}>
-				<CardFile
-					loadedRecords={loadedRecords}
-					selectedRecord={selectedRecord}
-					onCardClick={handleCardClick}
-					hasMore={hasMore}
-					fetchMoreData={fetchMoreData}
-				/>
-			</Sider>
+			<div>
+				<SearchBox onSearch={handleSearch} />
+				<Sider width={"40em"} style={{ background: "#fff" }}>
+					<CardFile
+						loadedRecords={loadedRecords}
+						selectedRecord={selectedRecord}
+						onCardClick={handleCardClick}
+						hasMore={hasMore}
+						fetchMoreData={fetchMoreData}
+					/>
+				</Sider>
+			</div>
 			<Layout>
 				<Content style={{ padding: "16px" }}>
 					<Workspace
