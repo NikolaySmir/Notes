@@ -22,7 +22,6 @@ const NavigatePanelContainer: React.FC<NavigatePanelProps> = ({
 }) => {
 	const auth = useAuth() as AuthContextType;
 	const navigate = useNavigate();
-
 	const handleSignout = () => {
 		auth.signout(() => {
 			navigate("/");
@@ -31,7 +30,23 @@ const NavigatePanelContainer: React.FC<NavigatePanelProps> = ({
 
 	return (
 		<header className={className}>
-			<div className="left-area" />
+			<div className="left-area">
+				<Link to="/" style={{ textDecoration: "none" }}>
+					<h1
+						style={{
+							fontFamily: "Roboto, Arial, sans-serif",
+							fontWeight: "550",
+							color: "#1677ff",
+							fontSize: "48px",
+							letterSpacing: "2px",
+							margin: "0 0 0 30px",
+							userSelect: "none",
+						}}
+					>
+						Notes
+					</h1>
+				</Link>
+			</div>
 			{auth.user !== null ? (
 				<div style={{ display: "flex", alignItems: "center" }}>
 					<p
@@ -49,7 +64,7 @@ const NavigatePanelContainer: React.FC<NavigatePanelProps> = ({
 							onClick={handleSignout}
 							style={{
 								width: "6em",
-								height: "2.5em",
+								height: "3em",
 							}}
 						>
 							<span style={{ fontSize: "18px" }}>Выйти</span>
@@ -58,17 +73,17 @@ const NavigatePanelContainer: React.FC<NavigatePanelProps> = ({
 				</div>
 			) : (
 				<div className="right-area">
-					<Button
-						type="primary"
-						style={{
-							width: "6em",
-							height: "2.5em",
-						}}
-					>
-						<Link to="/login">
+					<Link to="/login">
+						<Button
+							type="primary"
+							style={{
+								width: "6em",
+								height: "3em",
+							}}
+						>
 							<span style={{ fontSize: "18px" }}>Войти</span>
-						</Link>
-					</Button>
+						</Button>
+					</Link>
 				</div>
 			)}
 		</header>
@@ -84,7 +99,7 @@ export const NavigatePanel = styled(NavigatePanelContainer)`
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	height: 3em;
+	height: 4em;
 
 	.left-area {
 		flex: 1;

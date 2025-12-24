@@ -1,32 +1,37 @@
 import React from "react";
 import { Form, Input, Button } from "antd";
 import { useAuth } from "../../shared/context/User/AuthProvider";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
-const SignIn = () => {
+interface SignInValues {
+	email: string;
+	password: string;
+}
+
+const SignIn: React.FC = () => {
 	const auth = useAuth();
 	const navigate = useNavigate();
 	const location = useLocation();
 
-	const from = location.state?.from || "/";
+	const from = (location.state as { from?: string })?.from || "/";
 
-	const onFinish = (values) => {
+	const onFinish = (values: SignInValues) => {
 		const { email, password } = values;
 		auth.signin({ email, password }, () => {
 			navigate(from, { replace: true });
 		});
 	};
 
-	const onFinishFailed = (errorInfo) => {
+	const onFinishFailed = (errorInfo: any) => {
 		console.log("Failed:", errorInfo);
 	};
 
-	const inputStyle = { fontSize: "24px" };
-
-	const labelStyle = {
+	const inputStyle: React.CSSProperties = { fontSize: "24px" };
+	const labelStyle: React.CSSProperties = {
 		fontSize: "24px",
 		color: "#222",
 		fontFamily: "Roboto, Arial, sans-serif",
+		userSelect: "none",
 	};
 
 	return (
@@ -47,6 +52,7 @@ const SignIn = () => {
 					fontSize: "32px",
 					marginBottom: 20,
 					fontFamily: "Roboto, Arial, sans-serif",
+					userSelect: "none",
 				}}
 			>
 				Авторизация
@@ -72,7 +78,7 @@ const SignIn = () => {
 						},
 						{ type: "email", message: "Некорректный email" },
 					]}
-					style={{ marginBottom: 24 }}
+					style={{ marginBottom: 24, userSelect: "none" }}
 				>
 					<Input
 						placeholder="Введите email"
@@ -89,12 +95,8 @@ const SignIn = () => {
 							required: true,
 							message: "Пожалуйста, введите пароль",
 						},
-						{
-							min: 8,
-							message: "Пароль должен быть не менее 8 символов",
-						},
 					]}
-					style={{ marginBottom: 32 }}
+					style={{ marginBottom: 32, userSelect: "none" }}
 				>
 					<Input.Password
 						placeholder="Введите пароль"
@@ -106,8 +108,8 @@ const SignIn = () => {
 				<Form.Item style={{ textAlign: "center" }}>
 					<Button
 						style={{
-							width: "12em",
-							height: "2.5em",
+							width: "15em",
+							height: "3em",
 						}}
 						type="primary"
 						htmlType="submit"
@@ -116,6 +118,18 @@ const SignIn = () => {
 					</Button>
 				</Form.Item>
 			</Form>
+			<Link to="/register" style={{ textDecoration: "none" }}>
+				<span
+					style={{
+						fontSize: "18px",
+						color: "#4481f1",
+						fontFamily: "Roboto, Arial, sans-serif",
+						userSelect: "none",
+					}}
+				>
+					Зарегистрироваться
+				</span>
+			</Link>
 		</div>
 	);
 };

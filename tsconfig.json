@@ -19,5 +19,5 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["./src/**/*.ts","./src/**/*.tsx", "src/shared/@types", "src/pages/SignInPage/SignIn.jsx"]
+  "include": ["./src/**/*.ts","./src/**/*.tsx", "src/shared/@types"]
 }
